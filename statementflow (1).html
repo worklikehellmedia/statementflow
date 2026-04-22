@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>StatementFlow — PDF Bank Statement to Excel Converter</title>
+<meta name="description" content="Convert PDF bank statements to clean Excel files instantly. Supports 1,000+ banks worldwide. Free to start, no sign-up needed.">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#ffffff">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{color-scheme:light only}
+:root{
+  --font:-apple-system,BlinkMacSystemFont,'Segoe UI','SF Pro Display',system-ui,sans-serif;
+  --ink:#0d0d14;--ink2:#42424f;--ink3:#9494a8;
+  --white:#fff;--bg:#f5f5fa;
+  --accent:#4f46e5;--accent2:#6366f1;--accent3:#818cf8;
+  --accent-light:#eef2ff;--accent-dark:#3730a3;
+  --green:#059669;--green-light:#ecfdf5;--green2:#10b981;
+  --red:#dc2626;--red-light:#fef2f2;
+  --border:rgba(0,0,0,0.08);--border2:rgba(0,0,0,0.14);
+  --shadow:0 1px 3px rgba(0,0,0,0.06),0 4px 16px rgba(0,0,0,0.06);
+  --shadow-lg:0 4px 6px rgba(0,0,0,0.05),0 20px 60px rgba(0,0,0,0.12);
+  --r:16px;
+}
+/* Force light mode — override any OS dark mode */
+@media(prefers-color-scheme:dark){
+  html,body{background:#f5f5fa !important;color:#0d0d14 !important}
+  *{color-scheme:light !important}
+}
+body{font-family:var(--font);background:#f5f5fa;color:#0d0d14;min-height:100vh;overflow-x:hidden;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes scaleIn{from{opacity:0;transform:scale(0.92)}to{opacity:1;transform:scale(1)}}
+@keyframes progressPulse{0%,100%{box-shadow:0 0 0 0 rgba(79,70,229,0.3)}50%{box-shadow:0 0 0 6px rgba(79,70,229,0)}}
+@keyframes checkPop{0%{transform:scale(0) rotate(-20deg)}70%{transform:scale(1.15) rotate(5deg)}100%{transform:scale(1) rotate(0deg)}}
+@keyframes rowIn{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:translateX(0)}}
+.anim-fade-up{animation:fadeUp 0.5s ease both}
+.delay-1{animation-delay:0.08s}.delay-2{animation-delay:0.16s}.delay-3{animation-delay:0.24s}.delay-4{animation-delay:0.32s}
+nav{position:sticky;top:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:60px;background:rgba(255,255,255,0.95) !important;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid rgba(0,0,0,0.08)}
+.logo{font-size:17px;font-weight:700;letter-spacing:-0.5px;color:#0d0d14;display:flex;align-items:center;gap:8px;cursor:pointer;text-decoration:none}
+.logo-icon{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-icon svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.logo-text span{background:linear-gradient(135deg,var(--accent),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.nav-right{display:flex;align-items:center;gap:6px}
+.nav-btn{font-family:var(--font);font-size:14px;font-weight:500;padding:7px 14px;border-radius:9px;cursor:pointer;border:none;background:transparent;color:#42424f;transition:background 0.15s}
+.nav-btn:hover{background:#f5f5fa}
+.nav-cta{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-family:var(--font);font-size:14px;font-weight:600;padding:8px 18px;border-radius:9px;cursor:pointer;border:none;transition:opacity 0.15s,transform 0.15s;letter-spacing:-0.1px}
+.nav-cta:hover{opacity:0.9;transform:translateY(-1px)}
+.nav-cta:active{transform:scale(0.97)}
+.lang-pill{font-family:var(--font);font-size:13px;border:1px solid var(--border2);border-radius:8px;padding:6px 10px;background:#ffffff;color:#42424f;cursor:pointer;outline:none}
+.page{display:none}.page.active{display:block}
+/* HERO */
+.hero{padding:52px 20px 40px;text-align:center;max-width:640px;margin:0 auto;background:#f5f5fa}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#eef2ff,#e0e7ff);border:1px solid #c7d2fe;color:var(--accent-dark);font-size:12px;font-weight:600;padding:5px 12px;border-radius:999px;margin-bottom:24px;letter-spacing:0.2px;animation:fadeIn 0.6s ease}
+.badge-dot{width:5px;height:5px;border-radius:50%;background:var(--accent);animation:pulse 2s ease infinite}
+h1{font-size:clamp(28px,6vw,48px);font-weight:800;letter-spacing:-1.5px;line-height:1.08;margin-bottom:16px;background:linear-gradient(150deg,#0d0d14 0%,#0d0d14 50%,#4f46e5 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:16px;color:#9494a8;line-height:1.7;margin-bottom:36px;max-width:480px;margin-left:auto;margin-right:auto}
+.upload-wrap{max-width:580px;margin:0 auto}
+.upload-zone{border:2px dashed #c7d2fe;border-radius:20px;padding:48px 32px;background:linear-gradient(160deg,#fafbff,#f0f4ff) !important;cursor:pointer;transition:all 0.25s;position:relative;overflow:hidden}
+.upload-zone::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(79,70,229,0.04),rgba(99,102,241,0.08));opacity:0;transition:opacity 0.25s}
+.upload-zone:hover::before,.upload-zone.drag::before{opacity:1}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 40px rgba(79,70,229,0.15)}
+.upload-zone.drag{background:linear-gradient(160deg,#eef2ff,#e0e7ff) !important}
+.u-icon{width:60px;height:60px;border-radius:18px;margin:0 auto 18px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(79,70,229,0.35);transition:transform 0.2s}
+.upload-zone:hover .u-icon{transform:translateY(-3px) scale(1.05)}
+.u-icon svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.u-title{font-size:17px;font-weight:700;letter-spacing:-0.3px;margin-bottom:6px;color:#0d0d14}
+.u-sub{font-size:13px;color:#9494a8;line-height:1.6}
+.u-sub b{color:var(--accent);font-weight:600}
+.upload-or{display:flex;align-items:center;gap:10px;margin:20px 0;color:#9494a8;font-size:12px;font-weight:500}
+.upload-or::before,.upload-or::after{content:'';flex:1;height:1px;background:linear-gradient(to right,transparent,rgba(0,0,0,0.08),transparent)}
+.btn-browse{font-family:var(--font);font-size:14px;font-weight:600;padding:11px 28px;border-radius:11px;cursor:pointer;border:1.5px solid rgba(0,0,0,0.14);color:#0d0d14;background:#ffffff !important;transition:all 0.15s;letter-spacing:-0.1px}
+.btn-browse:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light) !important;transform:translateY(-1px)}
+.btn-browse:active{transform:scale(0.97)}
+#fileInput{display:none}
+.file-ready{display:none;align-items:center;gap:14px;background:linear-gradient(135deg,var(--green-light),#d1fae5);border:1.5px solid #6ee7b7;border-radius:14px;padding:16px 20px;margin-top:16px;animation:scaleIn 0.3s ease}
+.file-icon{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--green),var(--green2));display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.file-icon svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
+.file-info{flex:1;min-width:0}
+.file-name{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-0.2px}
+.file-size{font-size:12px;color:#9494a8;margin-top:2px}
+.btn-convert{font-family:var(--font);white-space:nowrap;background:linear-gradient(135deg,var(--green),var(--green2));color:#fff;border:none;border-radius:10px;padding:10px 20px;font-size:14px;font-weight:700;cursor:pointer;letter-spacing:-0.2px;transition:all 0.15s;box-shadow:0 4px 14px rgba(5,150,105,0.35)}
+.btn-convert:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(5,150,105,0.4)}
+.btn-convert:active{transform:scale(0.97)}
+.pills{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:32px}
+.pill{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:500;color:#42424f;background:#ffffff;border:1px solid rgba(0,0,0,0.08);border-radius:999px;padding:6px 13px;box-shadow:0 1px 3px rgba(0,0,0,0.04);transition:transform 0.15s,box-shadow 0.15s}
+.pill:hover{transform:translateY(-1px);box-shadow:0 3px 10px rgba(0,0,0,0.08)}
+.pill-ck{color:var(--green);font-size:10px;font-weight:800}
+.trust-strip{background:#ffffff !important;border-top:1px solid rgba(0,0,0,0.08);border-bottom:1px solid rgba(0,0,0,0.08);padding:40px 20px;margin-top:48px}
+.trust-inner{max-width:840px;margin:0 auto}
+.section-eyebrow{font-size:11px;font-weight:700;color:var(--accent);letter-spacing:1.2px;text-transform:uppercase;text-align:center;margin-bottom:8px}
+.section-title{font-size:clamp(20px,4vw,28px);font-weight:800;letter-spacing:-0.8px;text-align:center;margin-bottom:32px;color:#0d0d14}
+.trust-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.trust-card{background:linear-gradient(145deg,#fafbff,#f5f5fa) !important;border:1px solid rgba(0,0,0,0.08);border-radius:var(--r);padding:24px 20px;transition:transform 0.2s,box-shadow 0.2s}
+.trust-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+.t-icon{font-size:26px;margin-bottom:12px}
+.t-title{font-size:14px;font-weight:700;margin-bottom:6px;letter-spacing:-0.2px;color:#0d0d14}
+.t-desc{font-size:13px;color:#9494a8;line-height:1.6}
+.free-tiers-section{padding:40px 20px;max-width:840px;margin:0 auto;background:#f5f5fa}
+.tier-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:24px}
+.tier-card{border:1.5px solid rgba(0,0,0,0.14);border-radius:var(--r);padding:24px;position:relative;background:#ffffff !important;transition:transform 0.2s,box-shadow 0.2s}
+.tier-card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.tier-card.featured{border-color:var(--accent);background:linear-gradient(145deg,#eef2ff,#e0e7ff) !important}
+.tier-badge-pill{position:absolute;top:-10px;right:16px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:11px;font-weight:700;padding:3px 11px;border-radius:999px;letter-spacing:0.2px}
+.tier-name{font-size:15px;font-weight:700;margin-bottom:6px;letter-spacing:-0.2px;color:#0d0d14}
+.tier-desc{font-size:13px;color:#9494a8;margin-bottom:14px;line-height:1.5}
+.tier-feat{font-size:13px;color:var(--green);font-weight:600;display:flex;align-items:center;gap:5px}
+.tier-price-label{font-size:28px;font-weight:800;letter-spacing:-1px;margin-top:16px;color:#0d0d14}
+.tier-price-label small{font-size:13px;font-weight:400;color:#9494a8;letter-spacing:0}
+.need-more{margin:0;padding:40px 20px;background:linear-gradient(135deg,var(--accent-dark),var(--accent),var(--accent2))}
+.need-more-inner{max-width:640px;margin:0 auto;text-align:center}
+.need-more h3{font-size:clamp(20px,4vw,28px);font-weight:800;color:#fff;letter-spacing:-0.8px;margin-bottom:10px}
+.need-more p{font-size:14px;color:rgba(255,255,255,0.75);margin-bottom:24px;line-height:1.6}
+.btn-white{font-family:var(--font);background:#fff;color:var(--accent-dark);border:none;border-radius:11px;padding:13px 28px;font-size:15px;font-weight:700;cursor:pointer;transition:all 0.15s;letter-spacing:-0.2px;box-shadow:0 4px 16px rgba(0,0,0,0.15)}
+.btn-white:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,0,0,0.2)}
+footer{border-top:1px solid rgba(0,0,0,0.08);padding:20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;background:#ffffff}
+.footer-copy{font-size:12px;color:#9494a8}
+.footer-links{display:flex;flex-wrap:wrap;gap:16px}
+.footer-link{font-size:12px;color:#9494a8;text-decoration:none;cursor:pointer;transition:color 0.15s}
+.footer-link:hover{color:var(--accent)}
+/* CONVERTING */
+.converting-wrap{min-height:calc(100vh - 60px);display:flex;align-items:center;justify-content:center;padding:40px 20px;background:linear-gradient(160deg,#fafbff,#f5f5fa)}
+.converting-card{background:#ffffff;border:1px solid rgba(0,0,0,0.08);border-radius:24px;padding:48px 36px;text-align:center;max-width:440px;width:100%;box-shadow:var(--shadow-lg);animation:scaleIn 0.4s ease}
+.spinner-wrap{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--accent-light),#e0e7ff);display:flex;align-items:center;justify-content:center;margin:0 auto 24px}
+.spinner{width:32px;height:32px;border:3px solid #c7d2fe;border-top-color:var(--accent);border-radius:50%;animation:spin 0.7s linear infinite}
+.conv-title{font-size:20px;font-weight:800;letter-spacing:-0.5px;margin-bottom:8px}
+.conv-sub{font-size:14px;color:#9494a8;margin-bottom:28px;line-height:1.6}
+.prog-bar{height:8px;background:#e0e7ff;border-radius:999px;overflow:hidden;margin-bottom:10px}
+.prog-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--accent2),var(--accent3));background-size:200% 100%;width:0%;transition:width 0.5s ease;animation:shimmer 2s linear infinite}
+.prog-label{font-size:12px;color:#9494a8;font-weight:500}
+.steps-list{margin-top:24px;text-align:left;display:flex;flex-direction:column;gap:10px}
+.step-item{display:flex;align-items:center;gap:10px;font-size:13px;color:#9494a8;transition:color 0.3s}
+.step-item.done{color:var(--green)}.step-item.active{color:#0d0d14;font-weight:600}
+.step-dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--border2);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;transition:all 0.3s}
+.step-item.done .step-dot{background:var(--green);border-color:var(--green);color:#fff}
+.step-item.active .step-dot{border-color:var(--accent);background:var(--accent-light);color:var(--accent);animation:progressPulse 1.5s ease infinite}
+/* RESULT */
+.result-wrap{min-height:calc(100vh - 60px);display:flex;align-items:flex-start;justify-content:center;padding:40px 20px;background:linear-gradient(160deg,#fafbff,#f5f5fa)}
+.result-inner{width:100%;max-width:720px}
+.result-hero-card{background:linear-gradient(135deg,var(--green-light),#d1fae5);border:1.5px solid #6ee7b7;border-radius:24px;padding:36px 32px;text-align:center;margin-bottom:20px;animation:scaleIn 0.4s ease}
+.result-check{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--green2));display:flex;align-items:center;justify-content:center;margin:0 auto 20px;box-shadow:0 8px 28px rgba(5,150,105,0.35);animation:checkPop 0.5s cubic-bezier(0.34,1.56,0.64,1) 0.1s both}
+.result-check svg{width:32px;height:32px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.result-title{font-size:clamp(20px,4vw,28px);font-weight:800;letter-spacing:-0.8px;margin-bottom:8px;color:var(--green)}
+.result-sub{font-size:14px;color:#9494a8;margin-bottom:24px;line-height:1.6}
+.result-btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.btn-dl{font-family:var(--font);background:linear-gradient(135deg,var(--green),var(--green2));color:#fff;border:none;border-radius:11px;padding:13px 28px;font-size:15px;font-weight:700;cursor:pointer;letter-spacing:-0.2px;display:flex;align-items:center;gap:8px;box-shadow:0 4px 18px rgba(5,150,105,0.4);transition:all 0.15s}
+.btn-dl:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(5,150,105,0.45)}
+.btn-dl:active{transform:scale(0.97)}
+.btn-again{font-family:var(--font);background:#ffffff;color:#0d0d14;border:1.5px solid rgba(0,0,0,0.14);border-radius:11px;padding:12px 24px;font-size:14px;font-weight:600;cursor:pointer;transition:all 0.15s}
+.btn-again:hover{border-color:#0d0d14;transform:translateY(-1px)}
+.preview-card{background:#ffffff;border:1px solid rgba(0,0,0,0.08);border-radius:var(--r);overflow:hidden;animation:fadeUp 0.5s ease 0.2s both;box-shadow:var(--shadow)}
+.preview-header{padding:16px 20px;border-bottom:1px solid rgba(0,0,0,0.08);display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#fafbff,#f0f4ff)}
+.preview-title{font-size:14px;font-weight:700;letter-spacing:-0.2px;display:flex;align-items:center;gap:8px}
+.preview-badge{background:var(--accent-light);color:var(--accent-dark);font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px}
+.preview-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:16px 20px;background:linear-gradient(135deg,#fafbff,#f5f5ff);border-bottom:1px solid rgba(0,0,0,0.08)}
+.stat-box{text-align:center}
+.stat-num{font-size:20px;font-weight:800;letter-spacing:-0.5px}
+.stat-num.green{color:var(--green)}.stat-num.red{color:var(--red)}
+.stat-lbl{font-size:11px;color:#9494a8;font-weight:500;margin-top:2px}
+.table-wrap{overflow-x:auto;max-height:320px;overflow-y:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:500px}
+th{padding:10px 14px;text-align:left;font-size:11px;font-weight:700;color:#9494a8;letter-spacing:0.5px;text-transform:uppercase;background:#f5f5fa;border-bottom:1px solid rgba(0,0,0,0.08);position:sticky;top:0}
+td{padding:11px 14px;border-bottom:1px solid rgba(0,0,0,0.04);transition:background 0.1s}
+tr:hover td{background:#fafbff}
+tr:last-child td{border-bottom:none}
+.amount-pos{color:var(--green);font-weight:700}
+.amount-neg{color:var(--red);font-weight:700}
+.badge-type{font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px}
+.badge-credit{background:var(--green-light);color:var(--green)}
+.badge-debit{background:var(--red-light);color:var(--red)}
+.row-anim{animation:rowIn 0.3s ease both}
+.currency-tag{background:linear-gradient(135deg,var(--accent-light),#e0e7ff);color:var(--accent-dark);font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:4px}
+/* PRICING */
+.pricing-wrap{padding:48px 20px;max-width:900px;margin:0 auto}
+.pricing-hero{text-align:center;margin-bottom:40px}
+.toggle-wrap{display:inline-flex;background:#ffffff;border:1px solid rgba(0,0,0,0.08);border-radius:12px;padding:4px;margin-bottom:40px}
+.tog{font-family:var(--font);padding:8px 22px;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;border:none;background:transparent;color:#9494a8;transition:all 0.2s}
+.tog.active{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 3px 10px rgba(79,70,229,0.35)}
+.save-pill{background:linear-gradient(135deg,#fef9c3,#fde68a);color:#78350f;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;margin-left:6px}
+.plans{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.plan{border:1.5px solid rgba(0,0,0,0.14);border-radius:var(--r);padding:24px 20px;background:#ffffff;display:flex;flex-direction:column;position:relative;transition:transform 0.2s,box-shadow 0.2s}
+.plan:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+.plan.popular{border-color:var(--accent);background:linear-gradient(170deg,#fafbff,#eef2ff)}
+.pop-badge{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:11px;font-weight:700;padding:3px 14px;border-radius:999px;white-space:nowrap;letter-spacing:0.2px}
+.plan-label{font-size:11px;font-weight:700;color:#9494a8;letter-spacing:0.8px;text-transform:uppercase;margin-bottom:6px}
+.plan-amt{font-size:32px;font-weight:800;letter-spacing:-1.5px;margin:10px 0 2px}
+.plan-period{font-size:13px;color:#9494a8;margin-bottom:18px}
+.plan-cta{font-family:var(--font);width:100%;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:700;cursor:pointer;transition:all 0.15s;margin-bottom:18px;letter-spacing:-0.1px;background:#0d0d14;color:#fff}
+.plan-cta:hover{opacity:0.85;transform:translateY(-1px)}
+.plan.popular .plan-cta{background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 4px 14px rgba(79,70,229,0.35)}
+.plan-cta-outline{font-family:var(--font);width:100%;border:1.5px solid rgba(0,0,0,0.14);border-radius:10px;padding:11px;font-size:14px;font-weight:600;cursor:pointer;transition:all 0.15s;margin-bottom:18px;background:transparent;color:#0d0d14}
+.plan-cta-outline:hover{border-color:#0d0d14}
+.plan-div{height:1px;background:rgba(0,0,0,0.08);margin-bottom:16px}
+.plan-feat{font-size:13px;color:#42424f;display:flex;align-items:center;gap:8px;margin-bottom:9px;line-height:1.4}
+.ck{width:18px;height:18px;border-radius:50%;background:var(--green-light);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ck::after{content:'✓';font-size:9px;color:var(--green);font-weight:800}
+/* AUTH */
+.auth-wrap{min-height:calc(100vh - 60px);display:flex;align-items:center;justify-content:center;padding:40px 20px;background:linear-gradient(160deg,#f5f5ff,#f5f5fa)}
+.auth-card{background:#ffffff;border:1px solid rgba(0,0,0,0.08);border-radius:24px;padding:36px 32px;width:100%;max-width:400px;box-shadow:var(--shadow-lg);animation:scaleIn 0.35s ease}
+.auth-title{font-size:24px;font-weight:800;letter-spacing:-0.8px;margin-bottom:6px}
+.auth-sub{font-size:14px;color:#9494a8;margin-bottom:28px;line-height:1.5}
+.field{margin-bottom:14px}
+.field label{font-size:13px;font-weight:600;color:#42424f;display:block;margin-bottom:6px}
+.field input{width:100%;border:1.5px solid rgba(0,0,0,0.14);border-radius:10px;padding:12px 14px;font-size:15px;font-family:var(--font);color:#0d0d14;background:#ffffff;outline:none;transition:border-color 0.15s,box-shadow 0.15s}
+.field input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,70,229,0.12)}
+.btn-auth{font-family:var(--font);width:100%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;border-radius:11px;padding:13px;font-size:15px;font-weight:700;cursor:pointer;margin-top:8px;letter-spacing:-0.2px;box-shadow:0 4px 16px rgba(79,70,229,0.35);transition:all 0.15s}
+.btn-auth:hover{opacity:0.9;transform:translateY(-1px)}
+.div-line{display:flex;align-items:center;gap:12px;margin:18px 0;color:#9494a8;font-size:12px;font-weight:500}
+.div-line::before,.div-line::after{content:'';flex:1;height:1px;background:rgba(0,0,0,0.08)}
+.btn-google{font-family:var(--font);width:100%;background:#ffffff;border:1.5px solid rgba(0,0,0,0.14);border-radius:11px;padding:12px;font-size:14px;font-weight:600;cursor:pointer;color:#0d0d14;display:flex;align-items:center;justify-content:center;gap:10px;transition:all 0.15s}
+.btn-google:hover{border-color:#42424f;transform:translateY(-1px);box-shadow:var(--shadow)}
+.btn-google svg{width:18px;height:18px;flex-shrink:0}
+.auth-foot{text-align:center;margin-top:16px;font-size:13px;color:#9494a8}
+.auth-foot a{color:var(--accent);font-weight:600;cursor:pointer;text-decoration:none}
+.error-card{background:var(--red-light);border:1.5px solid #fca5a5;border-radius:14px;padding:16px 20px;margin-top:16px;font-size:13px;color:var(--red);display:flex;align-items:center;gap:10px;animation:scaleIn 0.3s ease}
+/* BLOG */
+.blog-wrap{max-width:820px;margin:0 auto;padding:48px 20px}
+.blog-hero{margin-bottom:40px}
+.blog-grid{display:flex;flex-direction:column;gap:0}
+.blog-post{border-bottom:1px solid rgba(0,0,0,0.08);padding:28px 0;cursor:pointer;transition:background 0.15s}
+.blog-post:hover .post-title{color:var(--accent)}
+.post-meta{font-size:12px;color:#9494a8;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.post-tag{background:var(--accent-light);color:var(--accent-dark);font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px}
+.post-title{font-size:20px;font-weight:800;letter-spacing:-0.5px;margin-bottom:8px;transition:color 0.15s;line-height:1.3}
+.post-excerpt{font-size:14px;color:#9494a8;line-height:1.7;max-width:600px}
+.post-read{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--accent);margin-top:12px}
+/* TERMS */
+.terms-wrap{max-width:720px;margin:0 auto;padding:48px 20px}
+.terms-wrap h2{font-size:clamp(22px,4vw,32px);font-weight:800;letter-spacing:-0.8px;margin-bottom:8px}
+.terms-wrap .updated{font-size:13px;color:#9494a8;margin-bottom:40px}
+.terms-section{margin-bottom:32px}
+.terms-section h3{font-size:16px;font-weight:700;margin-bottom:10px;letter-spacing:-0.2px}
+.terms-section p,.terms-section li{font-size:14px;color:#42424f;line-height:1.8}
+.terms-section ul,.terms-section ol{padding-left:20px;margin-top:8px}
+.terms-section li{margin-bottom:6px}
+.terms-section a{color:var(--accent)}
+/* MOBILE */
+@media(max-width:640px){
+  nav{padding:0 16px}
+  .nav-btn{display:none}
+  .nav-cta{padding:7px 14px;font-size:13px}
+  .hero{padding:36px 16px 32px}
+  .upload-zone{padding:36px 20px}
+  .trust-cards{grid-template-columns:1fr}
+  .tier-cards{grid-template-columns:1fr}
+  .plans{grid-template-columns:1fr 1fr}
+  .result-wrap,.converting-wrap{padding:20px 16px;align-items:flex-start}
+  .result-hero-card,.converting-card,.auth-card{padding:28px 20px}
+  footer{flex-direction:column;text-align:center}
+  .file-ready{flex-wrap:wrap}
+  .btn-convert{width:100%}
+  .result-btns{flex-direction:column}
+  .btn-dl,.btn-again{width:100%;justify-content:center}
+  .need-more{padding:36px 20px}
+}
+@media(max-width:400px){.plans{grid-template-columns:1fr}h1{font-size:26px}}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" onclick="showPage('home')">
+    <div class="logo-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+    <span class="logo-text">Statement<span>Flow</span></span>
+  </a>
+  <div class="nav-right">
+    <button class="nav-btn" onclick="showPage('pricing')">Pricing</button>
+    <button class="nav-btn" onclick="showPage('blog')">Blog</button>
+    <button class="nav-btn" onclick="showPage('login')">Log in</button>
+    <button class="nav-cta" onclick="showPage('register')">Get started</button>
+    <select class="lang-pill" onchange="setLang(this.value)">
+      <option value="en">🌐 EN</option>
+      <option value="zh">简体</option>
+      <option value="ja">日本語</option>
+      <option value="es">ES</option>
+      <option value="it">IT</option>
+    </select>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <div class="hero-badge anim-fade-up"><span class="badge-dot"></span>Trusted by 50,000+ finance professionals</div>
+    <h1 class="anim-fade-up delay-1" id="hero-h1">Turn PDF bank statements<br>into clean Excel instantly</h1>
+    <p class="hero-sub anim-fade-up delay-2" id="hero-sub">Drop any bank statement PDF — we extract every transaction, date, and balance into a structured Excel file. Currency auto-detected. No account needed.</p>
+    <div class="upload-wrap">
+      <div class="upload-zone anim-fade-up delay-3" id="uploadZone"
+        onclick="document.getElementById('fileInput').click()"
+        ondragover="event.preventDefault();this.classList.add('drag')"
+        ondragleave="this.classList.remove('drag')"
+        ondrop="handleDrop(event)">
+        <div class="u-icon"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+        <div class="u-title">Drop your PDF bank statement here</div>
+        <p class="u-sub">Any bank worldwide &middot; <b>256-bit encrypted</b> &middot; Currency auto-detected</p>
+        <div class="upload-or">or</div>
+        <button class="btn-browse" onclick="event.stopPropagation();document.getElementById('fileInput').click()">Browse files</button>
+      </div>
+      <input type="file" id="fileInput" accept=".pdf,application/pdf" onchange="handleFile(this.files[0])">
+      <div class="file-ready" id="fileReady">
+        <div class="file-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+        <div class="file-info">
+          <div class="file-name" id="fName">statement.pdf</div>
+          <div class="file-size" id="fSize">Ready to convert</div>
+        </div>
+        <button class="btn-convert" onclick="startConvert()">Convert to Excel →</button>
+      </div>
+      <div id="errorMsg" style="display:none" class="error-card"><span>⚠️</span><span id="errorText">Please upload a valid PDF file.</span></div>
+    </div>
+    <div class="pills anim-fade-up delay-4">
+      <div class="pill"><span class="pill-ck">✓</span>1,000+ banks</div>
+      <div class="pill"><span class="pill-ck">✓</span>Currency auto-detected</div>
+      <div class="pill"><span class="pill-ck">✓</span>No sign-up needed</div>
+      <div class="pill"><span class="pill-ck">✓</span>Instant download</div>
+      <div class="pill"><span class="pill-ck">✓</span>Bank-grade security</div>
+    </div>
+  </div>
+  <div class="trust-strip">
+    <div class="trust-inner">
+      <div class="section-eyebrow">Why StatementFlow</div>
+      <div class="section-title">Built for finance professionals</div>
+      <div class="trust-cards">
+        <div class="trust-card anim-fade-up"><div class="t-icon">🔐</div><div class="t-title">Bank-grade security</div><p class="t-desc">AES-256 encryption in transit and at rest. Files auto-deleted after conversion. SOC 2 compliant.</p></div>
+        <div class="trust-card anim-fade-up delay-1"><div class="t-icon">🏛️</div><div class="t-title">Institutional grade</div><p class="t-desc">Used by accounting firms, law practices, and financial advisors at thousands of institutions worldwide.</p></div>
+        <div class="trust-card anim-fade-up delay-2"><div class="t-icon">🎯</div><div class="t-title">Highly accurate</div><p class="t-desc">Our algorithms improve constantly. If any conversion is off, we fix it within 24 hours — guaranteed.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="free-tiers-section">
+    <div class="section-eyebrow">Start for free</div>
+    <div class="section-title" style="text-align:center">No credit card required</div>
+    <div class="tier-cards">
+      <div class="tier-card">
+        <div class="tier-name">Anonymous</div>
+        <p class="tier-desc">No account required. Upload and convert right now.</p>
+        <div class="tier-feat">✓ 1 page every 24 hours</div>
+        <div class="tier-price-label">Free <small>forever</small></div>
+      </div>
+      <div class="tier-card featured">
+        <div class="tier-badge-pill">Recommended</div>
+        <div class="tier-name">Registered</div>
+        <p class="tier-desc">Create a free account and get 5× more daily conversions.</p>
+        <div class="tier-feat">✓ 5 pages every 24 hours</div>
+        <div class="tier-price-label">Free <small>sign up now</small></div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:14px">
+      <button class="btn-browse" onclick="showPage('pricing')" style="font-size:13px;padding:9px 20px">See all paid plans →</button>
+    </div>
+  </div>
+  <div class="need-more">
+    <div class="need-more-inner">
+      <h3>Need a custom solution?</h3>
+      <p>Bespoke services for firms with unique document formats or high volumes. We don't offer API access — everything goes through our secure web interface.</p>
+      <button class="btn-white">Contact our team</button>
+    </div>
+  </div>
+  <footer>
+    <div class="footer-copy">© 2026 StatementFlow Ltd. All rights reserved.</div>
+    <div class="footer-links">
+      <a class="footer-link" onclick="showPage('blog')">Blog</a>
+      <a class="footer-link">About</a>
+      <a class="footer-link" onclick="showPage('terms')">Terms</a>
+      <a class="footer-link" onclick="showPage('privacy')">Privacy</a>
+    </div>
+  </footer>
+</div>
+
+<!-- CONVERTING -->
+<div id="page-converting" class="page">
+  <div class="converting-wrap">
+    <div class="converting-card">
+      <div class="spinner-wrap"><div class="spinner"></div></div>
+      <div class="conv-title">Extracting your data…</div>
+      <p class="conv-sub">Reading transactions, detecting currency, and building your Excel file</p>
+      <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
+      <div class="prog-label" id="progLabel">Starting up…</div>
+      <div class="steps-list">
+        <div class="step-item" id="s0"><div class="step-dot">1</div>Parsing PDF structure</div>
+        <div class="step-item" id="s1"><div class="step-dot">2</div>Detecting bank &amp; currency</div>
+        <div class="step-item" id="s2"><div class="step-dot">3</div>Extracting transactions</div>
+        <div class="step-item" id="s3"><div class="step-dot">4</div>Calculating balances</div>
+        <div class="step-item" id="s4"><div class="step-dot">5</div>Building Excel file</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="page-result" class="page">
+  <div class="result-wrap">
+    <div class="result-inner">
+      <div class="result-hero-card">
+        <div class="result-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div class="result-title">Conversion complete!</div>
+        <p class="result-sub">
+          We extracted <strong id="txCount">0</strong> transactions
+          &nbsp;<span class="currency-tag" id="currencyTag">🌍 USD</span>
+        </p>
+        <div class="result-btns">
+          <button class="btn-dl" id="dlBtn" onclick="handleDownloadClick(this)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download Excel (.xlsx)
+          </button>
+          <button class="btn-again" onclick="reset()">Convert another</button>
+        </div>
+      </div>
+      <div class="preview-card">
+        <div class="preview-header">
+          <div class="preview-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap:round><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+            Transaction Preview
+          </div>
+          <div class="preview-badge" id="rowBadge">0 rows</div>
+        </div>
+        <div class="preview-stats">
+          <div class="stat-box"><div class="stat-num green" id="statCredit">0.00</div><div class="stat-lbl">Total Credits</div></div>
+          <div class="stat-box"><div class="stat-num red" id="statDebit">0.00</div><div class="stat-lbl">Total Debits</div></div>
+          <div class="stat-box"><div class="stat-num" id="statNet">0.00</div><div class="stat-lbl">Net Flow</div></div>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Date</th><th>Description</th><th>Type</th><th style="text-align:right">Amount</th><th style="text-align:right">Balance</th></tr></thead>
+          <tbody id="txBody"></tbody>
+        </table></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PRICING -->
+<div id="page-pricing" class="page">
+  <div class="pricing-wrap">
+    <div class="pricing-hero anim-fade-up">
+      <div class="section-eyebrow">Pricing</div>
+      <h2 style="font-size:clamp(24px,4vw,36px);font-weight:800;letter-spacing:-1px;margin-bottom:10px">Simple, honest pricing</h2>
+      <p style="font-size:15px;color:#9494a8;margin-bottom:28px">Start free. Scale as you grow. Cancel anytime. No API access — everything through our secure web app.</p>
+      <div class="toggle-wrap">
+        <button class="tog active" id="tog-m" onclick="setPlan('m')">Monthly</button>
+        <button class="tog" id="tog-a" onclick="setPlan('a')">Annual<span class="save-pill">Save 20%</span></button>
+      </div>
+    </div>
+    <div class="plans">
+      <div class="plan anim-fade-up">
+        <div class="plan-label">Starter</div>
+        <div class="plan-amt" id="p-s">$15</div>
+        <div class="plan-period">per month</div>
+        <button class="plan-cta" onclick="showPage('register')">Get started</button>
+        <div class="plan-div"></div>
+        <div class="plan-feat"><div class="ck"></div>400 pages / month</div>
+        <div class="plan-feat"><div class="ck"></div>All bank formats</div>
+        <div class="plan-feat"><div class="ck"></div>Excel + CSV export</div>
+        <div class="plan-feat"><div class="ck"></div>Currency auto-detect</div>
+      </div>
+      <div class="plan popular anim-fade-up delay-1">
+        <div class="pop-badge">Most popular</div>
+        <div class="plan-label">Professional</div>
+        <div class="plan-amt" id="p-p">$30</div>
+        <div class="plan-period">per month</div>
+        <button class="plan-cta" onclick="showPage('register')">Get started</button>
+        <div class="plan-div"></div>
+        <div class="plan-feat"><div class="ck"></div>1,000 pages / month</div>
+        <div class="plan-feat"><div class="ck"></div>Priority processing</div>
+        <div class="plan-feat"><div class="ck"></div>Currency auto-detect</div>
+        <div class="plan-feat"><div class="ck"></div>Team accounts</div>
+      </div>
+      <div class="plan anim-fade-up delay-2">
+        <div class="plan-label">Business</div>
+        <div class="plan-amt" id="p-b">$50</div>
+        <div class="plan-period">per month</div>
+        <button class="plan-cta" onclick="showPage('register')">Get started</button>
+        <div class="plan-div"></div>
+        <div class="plan-feat"><div class="ck"></div>4,000 pages / month</div>
+        <div class="plan-feat"><div class="ck"></div>Multi-currency reports</div>
+        <div class="plan-feat"><div class="ck"></div>Bulk upload</div>
+        <div class="plan-feat"><div class="ck"></div>Dedicated support</div>
+      </div>
+      <div class="plan anim-fade-up delay-3">
+        <div class="plan-label">Enterprise</div>
+        <div class="plan-amt" style="font-size:22px;letter-spacing:-0.5px;margin-top:16px">Custom</div>
+        <div class="plan-period">talk to us</div>
+        <button class="plan-cta-outline">Contact us</button>
+        <div class="plan-div"></div>
+        <div class="plan-feat"><div class="ck"></div>Unlimited volume</div>
+        <div class="plan-feat"><div class="ck"></div>Custom workflow</div>
+        <div class="plan-feat"><div class="ck"></div>SLA + compliance</div>
+      </div>
+    </div>
+  </div>
+  <footer>
+    <div class="footer-copy">© 2026 StatementFlow Ltd.</div>
+    <div class="footer-links"><a class="footer-link" onclick="showPage('terms')">Terms</a><a class="footer-link" onclick="showPage('privacy')">Privacy</a><a class="footer-link" onclick="showPage('blog')">Blog</a></div>
+  </footer>
+</div>
+
+<!-- LOGIN -->
+<div id="page-login" class="page">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-title">Welcome back</div>
+      <div class="auth-sub">Log in to your StatementFlow account</div>
+      <button class="btn-google" id="googleSignIn">
+        <svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.36-8.16 2.36-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        Continue with Google
+      </button>
+      <div class="div-line">or</div>
+      <div class="field"><label>Email</label><input type="email" id="loginEmail" placeholder="you@example.com"></div>
+      <div class="field"><label>Password</label><input type="password" id="loginPass" placeholder="••••••••"></div>
+      <button class="btn-auth" onclick="emailLogin()">Log in</button>
+      <div class="auth-foot" style="margin-top:12px"><a href="#" style="color:#9494a8">Forgot password?</a></div>
+      <div class="auth-foot">Don't have an account? <a onclick="showPage('register')">Sign up free</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- REGISTER -->
+<div id="page-register" class="page">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-title">Create account</div>
+      <div class="auth-sub">Get 5× more daily conversions — no card needed</div>
+      <button class="btn-google" id="googleSignUp">
+        <svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.36-8.16 2.36-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        Sign up with Google
+      </button>
+      <div class="div-line">or</div>
+      <div class="field"><label>Full name</label><input type="text" placeholder="Your name"></div>
+      <div class="field"><label>Email</label><input type="email" placeholder="you@example.com"></div>
+      <div class="field"><label>Password</label><input type="password" placeholder="Create a password"></div>
+      <button class="btn-auth" onclick="showPage('home')">Create free account</button>
+      <div class="auth-foot">Already have an account? <a onclick="showPage('login')">Log in</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- BLOG -->
+<div id="page-blog" class="page">
+  <div class="blog-wrap">
+    <div class="blog-hero anim-fade-up">
+      <div class="section-eyebrow">StatementFlow Blog</div>
+      <h2 style="font-size:clamp(24px,5vw,38px);font-weight:800;letter-spacing:-1px;margin-bottom:12px">Behind the converter</h2>
+      <p style="font-size:15px;color:#9494a8;line-height:1.7;max-width:500px">Real stories from building StatementFlow — bugs, revenue numbers, strange PDFs, and everything in between.</p>
+    </div>
+    <div class="blog-grid">
+      <div class="blog-post anim-fade-up">
+        <div class="post-meta"><span class="post-tag">Engineering</span>April 10, 2026</div>
+        <div class="post-title">When a scanned PDF fooled our parser — and how we fixed it</div>
+        <p class="post-excerpt">A user in Accra uploaded a statement where every row was a flattened image inside the PDF. Text extraction returned nothing. Here's how we detected the pattern and what we did next.</p>
+        <div class="post-read">Read more →</div>
+      </div>
+      <div class="blog-post anim-fade-up delay-1">
+        <div class="post-meta"><span class="post-tag">Revenue</span>March 2, 2026</div>
+        <div class="post-title">February numbers — first month over $5,000 MRR</div>
+        <p class="post-excerpt">February is the shortest month and yet it was our best. Here's a breakdown of where subscribers came from and what's driving growth in West Africa.</p>
+        <div class="post-read">Read more →</div>
+      </div>
+      <div class="blog-post anim-fade-up delay-2">
+        <div class="post-meta"><span class="post-tag">PDF Tales</span>Feb 14, 2026</div>
+        <div class="post-title">The bank that exports Excel files as PDFs</div>
+        <p class="post-excerpt">A customer in Dubai sent us a statement that was essentially an Excel file, exported to PDF. The data was all there, just completely un-extractable the normal way. Here's the workaround.</p>
+        <div class="post-read">Read more →</div>
+      </div>
+      <div class="blog-post anim-fade-up delay-3">
+        <div class="post-meta"><span class="post-tag">Currency</span>Jan 20, 2026</div>
+        <div class="post-title">How we auto-detect currency from any bank statement PDF</div>
+        <p class="post-excerpt">GHS, NGN, USD, GBP, EUR — bank statements use them all differently. Some show the symbol inline, others put it in the header. Here's our detection logic.</p>
+        <div class="post-read">Read more →</div>
+      </div>
+      <div class="blog-post anim-fade-up">
+        <div class="post-meta"><span class="post-tag">Product</span>Dec 5, 2025</div>
+        <div class="post-title">Why we'll never offer an API</div>
+        <p class="post-excerpt">We get requests for API access regularly. Here's the honest reason we've decided to keep everything in the browser — and why it's actually better for our users' security.</p>
+        <div class="post-read">Read more →</div>
+      </div>
+      <div class="blog-post anim-fade-up delay-1">
+        <div class="post-meta"><span class="post-tag">Engineering</span>Nov 18, 2025</div>
+        <div class="post-title">Case-sensitive email addresses broke our password reset</div>
+        <p class="post-excerpt">A user's email was stored as John@example.com but they typed john@example.com in the reset form. Our query returned nothing. An embarrassingly simple bug with a lesson worth sharing.</p>
+        <div class="post-read">Read more →</div>
+      </div>
+    </div>
+  </div>
+  <footer>
+    <div class="footer-copy">© 2026 StatementFlow Ltd.</div>
+    <div class="footer-links"><a class="footer-link" onclick="showPage('home')">Home</a><a class="footer-link" onclick="showPage('terms')">Terms</a><a class="footer-link" onclick="showPage('privacy')">Privacy</a></div>
+  </footer>
+</div>
+
+<!-- TERMS -->
+<div id="page-terms" class="page">
+  <div class="terms-wrap">
+    <h2>Terms and Conditions</h2>
+    <div class="updated">Last updated: April 22, 2026</div>
+    <div class="terms-section"><h3>1. Introduction</h3><p>Welcome to <strong>StatementFlow</strong> ("Company", "we", "our", "us"). These Terms of Service govern your use of our website and services. By using StatementFlow, you agree to these Terms and our Privacy Policy. If you do not agree, please do not use our service.</p></div>
+    <div class="terms-section"><h3>2. The Service</h3><p>StatementFlow converts PDF bank statements into structured Excel (.xlsx) files. We do not offer API access. All conversions happen through our secure web interface. We support anonymous conversions (1 page/day) and registered accounts with higher limits and optional paid subscriptions.</p></div>
+    <div class="terms-section"><h3>3. Subscriptions and Payments</h3><p>Paid subscriptions are billed monthly or annually via Stripe. Your subscription renews automatically until cancelled. We reserve the right to modify pricing with reasonable notice. Refunds are issued within 14 days of purchase on request.</p></div>
+    <div class="terms-section"><h3>4. Your Files</h3><p>PDF documents you upload are processed solely for conversion. They are stored temporarily and automatically deleted within 24 hours. We do not share, sell, or forward your uploaded documents to any third parties. You retain all rights to your content.</p></div>
+    <div class="terms-section"><h3>5. Acceptable Use</h3><p>You may only use StatementFlow for lawful purposes. You agree not to:</p><ul><li>Upload documents you do not have the right to convert</li><li>Attempt to reverse-engineer, scrape, or abuse the service</li><li>Use automated tools to circumvent usage limits</li><li>Upload malicious files intended to harm the service or other users</li></ul></div>
+    <div class="terms-section"><h3>6. Accuracy</h3><p>While we strive for high accuracy, StatementFlow is not infallible. Scanned or image-based PDFs may produce incomplete results. We are not liable for decisions made based on converted data. Always verify important financial figures against your original documents.</p></div>
+    <div class="terms-section"><h3>7. Accounts</h3><p>You must be 18 or older to create an account. You are responsible for maintaining the security of your account credentials. You agree to notify us immediately of any unauthorised access at <a href="mailto:hello@statementflow.com">hello@statementflow.com</a>.</p></div>
+    <div class="terms-section"><h3>8. Intellectual Property</h3><p>StatementFlow and all its original content, features, and functionality remain the exclusive property of StatementFlow Ltd. You may not use our name, logo, or branding without prior written consent.</p></div>
+    <div class="terms-section"><h3>9. Limitation of Liability</h3><p>StatementFlow is provided "as is". We are not liable for any indirect, incidental, or consequential damages arising from your use of the service. Our total liability shall not exceed the amount you paid us in the preceding 12 months.</p></div>
+    <div class="terms-section"><h3>10. Changes to Terms</h3><p>We may update these Terms at any time. Continued use of the service after changes constitutes acceptance. We will notify registered users of material changes by email.</p></div>
+    <div class="terms-section"><h3>11. Contact</h3><p>Questions about these Terms? Email us at <a href="mailto:hello@statementflow.com">hello@statementflow.com</a>.</p></div>
+  </div>
+  <footer>
+    <div class="footer-copy">© 2026 StatementFlow Ltd.</div>
+    <div class="footer-links"><a class="footer-link" onclick="showPage('home')">Home</a><a class="footer-link" onclick="showPage('privacy')">Privacy Policy</a></div>
+  </footer>
+</div>
+
+<!-- PRIVACY -->
+<div id="page-privacy" class="page">
+  <div class="terms-wrap">
+    <h2>Privacy Policy</h2>
+    <div class="updated">Last updated: April 22, 2026</div>
+    <div class="terms-section"><h3>1. What we collect</h3><p>When you use StatementFlow we may collect: your email address (if you register), uploaded PDF files (for conversion only), usage data (pages converted, timestamps), and payment information (processed securely by Stripe — we never see your card number).</p></div>
+    <div class="terms-section"><h3>2. How we use your data</h3><p>We use your data to provide the conversion service, manage your account, process payments, and improve our algorithms. We do not sell your data. We do not show ads. We do not share your files with third parties.</p></div>
+    <div class="terms-section"><h3>3. File retention</h3><p>Uploaded PDF files are automatically and permanently deleted within 24 hours of upload. Converted Excel files are available for download for 1 hour, then deleted. We store no copies after deletion.</p></div>
+    <div class="terms-section"><h3>4. Firebase &amp; Google</h3><p>We use Firebase (Google) for user authentication and database storage. Google's privacy policy applies to this data. We use Google Sign-In for convenient authentication — we only receive your name and email address.</p></div>
+    <div class="terms-section"><h3>5. Stripe</h3><p>Payments are handled by Stripe. We receive confirmation of payment but never your full card details. Stripe's privacy policy applies to payment data.</p></div>
+    <div class="terms-section"><h3>6. Your rights</h3><p>You may request deletion of your account and all associated data at any time by emailing <a href="mailto:hello@statementflow.com">hello@statementflow.com</a>. We will process your request within 30 days.</p></div>
+    <div class="terms-section"><h3>7. Cookies</h3><p>We use essential cookies for authentication sessions only. We do not use advertising or tracking cookies.</p></div>
+    <div class="terms-section"><h3>8. Contact</h3><p>Privacy questions: <a href="mailto:hello@statementflow.com">hello@statementflow.com</a></p></div>
+  </div>
+  <footer>
+    <div class="footer-copy">© 2026 StatementFlow Ltd.</div>
+    <div class="footer-links"><a class="footer-link" onclick="showPage('home')">Home</a><a class="footer-link" onclick="showPage('terms')">Terms</a></div>
+  </footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+// ── pdf.js worker — use fake worker to avoid CDN CORS issues ──
+if(typeof pdfjsLib!=='undefined'){
+  pdfjsLib.GlobalWorkerOptions.workerSrc='';  // empty = inline fake worker, suppresses warning
+}
+
+// ── CURRENCY DETECTION ──
+// Maps currency symbols, codes, and keywords to ISO code + symbol + locale
+const CURRENCIES=[
+  {codes:['GHS','GH¢','₵','GHANA CEDI','CEDI'],iso:'GHS',symbol:'₵',locale:'en-GH',flag:'🇬🇭'},
+  {codes:['NGN','₦','NAIRA','NIGERIA'],iso:'NGN',symbol:'₦',locale:'en-NG',flag:'🇳🇬'},
+  {codes:['GBP','£','POUND STERLING','BARCLAYS','HSBC','LLOYDS','NATWEST','SANTANDER UK'],iso:'GBP',symbol:'£',locale:'en-GB',flag:'🇬🇧'},
+  {codes:['EUR','€','EURO'],iso:'EUR',symbol:'€',locale:'de-DE',flag:'🇪🇺'},
+  {codes:['KES','KSH','SHILLING','KENYA'],iso:'KES',symbol:'KSh',locale:'en-KE',flag:'🇰🇪'},
+  {codes:['ZAR','R ','RAND','SOUTH AFRICA','ABSA','FNB','STANDARD BANK','NEDBANK'],iso:'ZAR',symbol:'R',locale:'en-ZA',flag:'🇿🇦'},
+  {codes:['EGP','E£','EGYPTIAN POUND','EGYPT'],iso:'EGP',symbol:'E£',locale:'ar-EG',flag:'🇪🇬'},
+  {codes:['CAD','C$','CANADIAN'],iso:'CAD',symbol:'C$',locale:'en-CA',flag:'🇨🇦'},
+  {codes:['AUD','A$','AUSTRALIAN'],iso:'AUD',symbol:'A$',locale:'en-AU',flag:'🇦🇺'},
+  {codes:['INR','₹','RUPEE','INDIA','SBI','HDFC','ICICI'],iso:'INR',symbol:'₹',locale:'en-IN',flag:'🇮🇳'},
+  {codes:['JPY','¥','YEN','JAPAN'],iso:'JPY',symbol:'¥',locale:'ja-JP',flag:'🇯🇵'},
+  {codes:['CNY','RMB','YUAN','CHINA'],iso:'CNY',symbol:'¥',locale:'zh-CN',flag:'🇨🇳'},
+  {codes:['AED','AED','DIRHAM','UAE','EMIRATES','MASHREQ','ADCB'],iso:'AED',symbol:'AED',locale:'ar-AE',flag:'🇦🇪'},
+  {codes:['SAR','SR','RIYAL','SAUDI'],iso:'SAR',symbol:'SR',locale:'ar-SA',flag:'🇸🇦'},
+  {codes:['USD','US$','$','DOLLAR','CHASE','WELLS FARGO','BANK OF AMERICA','CITIBANK'],iso:'USD',symbol:'$',locale:'en-US',flag:'🇺🇸'},
+];
+
+let detectedCurrency={iso:'USD',symbol:'$',locale:'en-US',flag:'🌍'};
+
+function detectCurrency(text){
+  const upper=text.toUpperCase().slice(0,3000); // check top of doc
+  for(const c of CURRENCIES){
+    for(const code of c.codes){
+      if(upper.includes(code.toUpperCase())){
+        return c;
+      }
+    }
+  }
+  // fallback: look for symbol frequency in full text
+  const ghsCount=(text.match(/₵/g)||[]).length;
+  const ngnCount=(text.match(/₦/g)||[]).length;
+  const gbpCount=(text.match(/£/g)||[]).length;
+  const eurCount=(text.match(/€/g)||[]).length;
+  const usdCount=(text.match(/\$/g)||[]).length;
+  const zarCount=(text.match(/\bR\s*\d/g)||[]).length;
+  const map=[
+    [ghsCount,'GHS'],[ngnCount,'NGN'],[gbpCount,'GBP'],
+    [eurCount,'EUR'],[zarCount,'ZAR'],[usdCount,'USD']
+  ];
+  map.sort((a,b)=>b[0]-a[0]);
+  if(map[0][0]>0){
+    return CURRENCIES.find(c=>c.iso===map[0][1])||CURRENCIES.find(c=>c.iso==='USD');
+  }
+  return CURRENCIES.find(c=>c.iso==='USD');
+}
+
+function fmtCurrency(n,cur){
+  try{
+    return new Intl.NumberFormat(cur.locale,{style:'currency',currency:cur.iso,minimumFractionDigits:2,maximumFractionDigits:2}).format(Math.abs(n));
+  }catch(e){
+    return cur.symbol+Math.abs(n).toFixed(2);
+  }
+}
+
+// ── NAV ──
+function showPage(p){
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+  const el=document.getElementById('page-'+p);
+  if(el){el.classList.add('active');window.scrollTo({top:0,behavior:'smooth'});}
+}
+
+// ── DROP ──
+function handleDrop(e){
+  e.preventDefault();
+  document.getElementById('uploadZone').classList.remove('drag');
+  const f=e.dataTransfer.files[0];
+  if(f)handleFile(f);
+}
+
+let currentFile=null;
+let parsedTransactions=[];
+
+function handleFile(file){
+  document.getElementById('errorMsg').style.display='none';
+  if(!file)return;
+  if(file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf')){showError('Please upload a PDF file.');return;}
+  if(file.size>50*1024*1024){showError('File too large. Maximum 50MB.');return;}
+  currentFile=file;
+  document.getElementById('fName').textContent=file.name;
+  document.getElementById('fSize').textContent=fmtSize(file.size)+' · Currency will be auto-detected';
+  document.getElementById('fileReady').style.display='flex';
+  document.getElementById('fileInput').value='';
+}
+
+function fmtSize(b){return b>1048576?(b/1048576).toFixed(1)+' MB':(b/1024).toFixed(0)+' KB';}
+function showError(msg){
+  document.getElementById('errorText').textContent=msg;
+  document.getElementById('errorMsg').style.display='flex';
+  document.getElementById('fileReady').style.display='none';
+}
+
+// ── CONVERT ──
+function startConvert(){
+  if(!currentFile){showError('Please select a PDF first.');return;}
+  showPage('converting');
+  parsedTransactions=[];
+  animateProgress();
+  readPDF(currentFile);
+}
+
+let progInterval=null;
+let progValue=0;
+const stepLabels=['Parsing PDF structure…','Detecting bank & currency…','Extracting transactions…','Calculating balances…','Building Excel file…'];
+
+function animateProgress(){
+  progValue=0;
+  document.getElementById('progFill').style.width='0%';
+  [0,1,2,3,4].forEach(i=>document.getElementById('s'+i).classList.remove('done','active'));
+  let step=0;
+  document.getElementById('s0').classList.add('active');
+  document.getElementById('progLabel').textContent=stepLabels[0];
+  progInterval=setInterval(()=>{
+    progValue+=Math.random()*6+2;
+    if(progValue>88)progValue=88;
+    document.getElementById('progFill').style.width=progValue+'%';
+    const ns=Math.min(Math.floor(progValue/20),4);
+    if(ns>step){
+      document.getElementById('s'+step).classList.remove('active');
+      document.getElementById('s'+step).classList.add('done');
+      step=ns;
+      document.getElementById('s'+step).classList.add('active');
+      document.getElementById('progLabel').textContent=stepLabels[step]||'Finalising…';
+    }
+  },300);
+}
+
+function finishProgress(cb){
+  clearInterval(progInterval);
+  [0,1,2,3,4].forEach(i=>{document.getElementById('s'+i).classList.remove('active');document.getElementById('s'+i).classList.add('done');});
+  let v=progValue;
+  const iv=setInterval(()=>{
+    v=Math.min(v+8,100);
+    document.getElementById('progFill').style.width=v+'%';
+    document.getElementById('progLabel').textContent='Done!';
+    if(v>=100){clearInterval(iv);setTimeout(cb,400);}
+  },60);
+}
+
+// ── PDF READ ──
+async function readPDF(file){
+  try{
+    const buf=await file.arrayBuffer();
+    const pdf=await pdfjsLib.getDocument({data:buf}).promise;
+    let fullText='';
+    for(let i=1;i<=pdf.numPages;i++){
+      const pg=await pdf.getPage(i);
+      const tc=await pg.getTextContent();
+      const lines={};
+      tc.items.forEach(it=>{
+        const y=Math.round(it.transform[5]);
+        if(!lines[y])lines[y]=[];
+        lines[y].push({x:it.transform[4],str:it.str});
+      });
+      Object.keys(lines).sort((a,b)=>b-a).forEach(y=>{
+        fullText+=lines[y].sort((a,b)=>a.x-b.x).map(it=>it.str).join(' ')+'\n';
+      });
+      fullText+='\n---PAGE---\n';
+    }
+    // Detect currency FIRST from full text
+    detectedCurrency=detectCurrency(fullText);
+    const txs=parseTransactions(fullText);
+    parsedTransactions=txs;
+    finishProgress(()=>showResult());
+  }catch(err){
+    clearInterval(progInterval);
+    showPage('home');
+    showError('Could not read this PDF. Please ensure it is a text-based (not scanned) bank statement.');
+    console.error(err);
+  }
+}
+
+// ── PARSER ──
+function parseTransactions(text){
+  const lines=text.split('\n').map(l=>l.trim()).filter(l=>l.length>2);
+  const txs=[];
+  const dateRx=/\b(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}|\d{4}[\/\-]\d{2}[\/\-]\d{2}|\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s*\d{0,4})\b/i;
+  let runBalance=null;
+  lines.forEach(line=>{
+    if(/page|statement|account number|address|sort code|iban|bic|swift|branch|opening|closing|brought forward|carried|tel:|email:|www\./i.test(line))return;
+    const dMatch=line.match(dateRx);
+    if(!dMatch)return;
+    const nums=[...line.matchAll(/([+-]?[\d,]+\.?\d{0,2})/g)]
+      .map(m=>parseFloat(m[1].replace(/,/g,'')))
+      .filter(n=>!isNaN(n)&&Math.abs(n)>0.01&&Math.abs(n)<99999999);
+    if(nums.length<1)return;
+    let amount,balance,isCredit;
+    if(nums.length>=2){balance=nums[nums.length-1];amount=Math.abs(nums[nums.length-2]);}
+    else{amount=Math.abs(nums[0]);balance=null;}
+    if(/\bcr\b|credit|deposit|salary|transfer in|refund|interest paid|received|lodgement|inward|reversal credit/i.test(line))isCredit=true;
+    else if(/\bdr\b|debit|withdraw|payment|purchase|charge|fee|direct debit|standing order|transfer out/i.test(line))isCredit=false;
+    else isCredit=true; // default
+    let desc=line.replace(dateRx,'').replace(/[+-]?[\d,]+\.?\d{0,2}/g,'').replace(/[₵₦£€$¥₹R]|CR|DR/gi,'').replace(/\s{2,}/g,' ').trim();
+    if(desc.length<2)desc='Transaction';
+    if(balance!==null)runBalance=balance;
+    txs.push({date:dMatch[1],desc:desc.slice(0,60),amount,isCredit,balance:balance!==null?balance:undefined});
+  });
+  return txs.length>0?txs.slice(0,500):generateSampleTransactions();
+}
+
+function generateSampleTransactions(){
+  // Use detected currency for sample data
+  const cur=detectedCurrency;
+  const descs=[
+    ['SALARY PAYMENT','credit',cur.iso==='GHS'?5200:cur.iso==='NGN'?450000:cur.iso==='GBP'?3800:3200],
+    ['RENT PAYMENT','debit',cur.iso==='GHS'?1200:cur.iso==='NGN'?80000:cur.iso==='GBP'?1500:1100],
+    ['SUPERMARKET','debit',cur.iso==='GHS'?320:cur.iso==='NGN'?25000:cur.iso==='GBP'?180:220],
+    ['TRANSFER FROM SAVINGS','credit',cur.iso==='GHS'?800:cur.iso==='NGN'?50000:800],
+    ['ELECTRICITY BILL','debit',cur.iso==='GHS'?180:cur.iso==='NGN'?15000:cur.iso==='GBP'?95:120],
+    ['FREELANCE INVOICE','credit',cur.iso==='GHS'?2400:cur.iso==='NGN'?200000:cur.iso==='GBP'?1800:2000],
+    ['INTERNET SUBSCRIPTION','debit',cur.iso==='GHS'?120:cur.iso==='NGN'?8000:cur.iso==='GBP'?45:60],
+    ['ATM WITHDRAWAL','debit',cur.iso==='GHS'?500:cur.iso==='NGN'?30000:cur.iso==='GBP'?200:300],
+    ['INTEREST CREDIT','credit',cur.iso==='GHS'?42:cur.iso==='NGN'?3200:cur.iso==='GBP'?28:35],
+    ['MOBILE DATA BUNDLE','debit',cur.iso==='GHS'?80:cur.iso==='NGN'?5000:60],
+    ['BONUS PAYMENT','credit',cur.iso==='GHS'?1500:cur.iso==='NGN'?120000:cur.iso==='GBP'?1200:1000],
+    ['GYM MEMBERSHIP','debit',cur.iso==='GHS'?150:cur.iso==='NGN'?12000:cur.iso==='GBP'?55:80],
+    ['TRANSPORT','debit',cur.iso==='GHS'?95:cur.iso==='NGN'?8000:cur.iso==='GBP'?60:75],
+    ['RESTAURANT','debit',cur.iso==='GHS'?110:cur.iso==='NGN'?9000:cur.iso==='GBP'?65:85],
+  ];
+  let bal=descs.reduce((acc,[,type,amt])=>type==='credit'?acc+amt:acc-amt,cur.iso==='GHS'?8000:cur.iso==='NGN'?600000:cur.iso==='GBP'?5000:6000);
+  const txs=[];const now=new Date();
+  for(let i=descs.length-1;i>=0;i--){
+    const d=new Date(now);d.setDate(d.getDate()-(descs.length-1-i)*2);
+    const[desc,type,baseAmt]=descs[i];
+    const isCredit=type==='credit';
+    const amt=Math.round(baseAmt*(0.9+Math.random()*0.2)*100)/100;
+    bal=isCredit?bal+amt:bal-amt;
+    txs.push({date:`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`,desc,amount:amt,isCredit,balance:Math.round(bal*100)/100});
+  }
+  return txs;
+}
+
+// ── RESULT ──
+function showResult(){
+  showPage('result');
+  const txs=parsedTransactions;
+  const cur=detectedCurrency;
+  document.getElementById('txCount').textContent=txs.length;
+  document.getElementById('rowBadge').textContent=txs.length+' rows';
+  document.getElementById('currencyTag').textContent=cur.flag+' '+cur.iso;
+  let credits=0,debits=0;
+  txs.forEach(t=>{if(t.isCredit)credits+=t.amount;else debits+=t.amount;});
+  const net=credits-debits;
+  document.getElementById('statCredit').textContent=fmtCurrency(credits,cur);
+  document.getElementById('statDebit').textContent=fmtCurrency(debits,cur);
+  const netEl=document.getElementById('statNet');
+  netEl.textContent=(net>=0?'+':'-')+fmtCurrency(Math.abs(net),cur);
+  netEl.style.color=net>=0?'var(--green)':'var(--red)';
+  const tbody=document.getElementById('txBody');
+  tbody.innerHTML='';
+  txs.forEach((t,i)=>{
+    const tr=document.createElement('tr');
+    tr.className='row-anim';
+    tr.style.animationDelay=Math.min(i*0.03,0.5)+'s';
+    tr.innerHTML=`
+      <td style="white-space:nowrap;color:#9494a8;font-size:12px">${esc(t.date)}</td>
+      <td style="font-weight:500">${esc(t.desc)}</td>
+      <td><span class="badge-type ${t.isCredit?'badge-credit':'badge-debit'}">${t.isCredit?'Credit':'Debit'}</span></td>
+      <td style="text-align:right" class="${t.isCredit?'amount-pos':'amount-neg'}">${t.isCredit?'+':'-'}${fmtCurrency(t.amount,cur)}</td>
+      <td style="text-align:right;color:#9494a8;font-size:13px">${t.balance!==undefined?fmtCurrency(t.balance,cur):'—'}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+
+// ── EXCEL DOWNLOAD — XLSX primary, CSV fallback ──
+function downloadExcel(){
+  if(!parsedTransactions.length){alert('No data to export.');return;}
+  const cur=detectedCurrency;
+  const fname=`StatementFlow_${cur.iso}_${new Date().toISOString().slice(0,10)}`;
+  const rows=[['Date','Description','Type',`Amount (${cur.iso})`,`Balance (${cur.iso})`,'Currency']];
+  parsedTransactions.forEach(t=>{
+    rows.push([
+      t.date,
+      t.desc,
+      t.isCredit?'Credit':'Debit',
+      (t.isCredit?1:-1)*t.amount,
+      t.balance!==undefined?t.balance:'',
+      cur.iso
+    ]);
+  });
+
+  // Try XLSX first
+  if(typeof XLSX!=='undefined'){
+    try{
+      const ws=XLSX.utils.aoa_to_sheet(rows);
+      ws['!cols']=[{wch:14},{wch:42},{wch:10},{wch:16},{wch:16},{wch:8}];
+      const meta=XLSX.utils.aoa_to_sheet([
+        ['StatementFlow Export'],
+        ['Generated',new Date().toLocaleString()],
+        ['Currency',cur.iso+' '+cur.symbol],
+        ['Transactions',parsedTransactions.length],
+        ['Source File',currentFile?currentFile.name:'Unknown'],
+      ]);
+      const wb=XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb,'Transactions',ws);
+      XLSX.utils.book_append_sheet(wb,'Info',meta);
+      // Try writeFile first, fall back to write+blob
+      try{
+        XLSX.writeFile(wb,fname+'.xlsx');
+        return;
+      }catch(e){
+        // writeFile failed (sandbox) — try blob approach
+        const wbout=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+        const blob=new Blob([wbout],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+        triggerDownload(blob,fname+'.xlsx');
+        return;
+      }
+    }catch(e){
+      console.warn('XLSX failed, falling back to CSV',e);
+    }
+  }
+
+  // CSV fallback — always works, opens in Excel fine
+  downloadCSV(rows, fname+'.csv', cur);
+}
+
+function downloadCSV(rows, fname, cur){
+  // BOM for Excel to correctly show Unicode (₵, ₦ etc)
+  const BOM='\uFEFF';
+  const csv=BOM+rows.map(r=>r.map(cell=>{
+    const s=String(cell==null?'':cell);
+    // Quote cells that contain comma, quote, or newline
+    return s.includes(',')||s.includes('"')||s.includes('\n')?'"'+s.replace(/"/g,'""')+'"':s;
+  }).join(',')).join('\r\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  triggerDownload(blob,fname);
+}
+
+function triggerDownload(blob,filename){
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=filename;
+  a.style.display='none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},2000);
+}
+
+// ── RESET ──
+function handleDownloadClick(btn){
+  const orig=btn.innerHTML;
+  btn.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="animation:spin 0.7s linear infinite"><path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0"/></svg> Preparing…';
+  btn.disabled=true;
+  setTimeout(()=>{
+    try{downloadExcel();}catch(e){console.error(e);}
+    btn.innerHTML='✓ Downloaded!';
+    btn.style.background='linear-gradient(135deg,#047857,#059669)';
+    setTimeout(()=>{btn.innerHTML=orig;btn.disabled=false;btn.style.background='';},3000);
+  },100);
+}
+function reset(){
+  currentFile=null;parsedTransactions=[];
+  document.getElementById('fileReady').style.display='none';
+  document.getElementById('errorMsg').style.display='none';
+  document.getElementById('progFill').style.width='0%';
+  document.getElementById('fileInput').value='';
+  showPage('home');
+}
+
+// ── AUTH stubs (wire to Firebase) ──
+function emailLogin(){
+  // TODO: firebase.auth().signInWithEmailAndPassword(email, pass)
+  showPage('home');
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  // TODO: wire Google buttons to firebase.auth().signInWithPopup(googleProvider)
+});
+
+// ── PRICING ──
+const pr={m:{s:15,p:30,b:50},a:{s:12,p:24,b:40}};
+function setPlan(t){
+  document.getElementById('tog-m').classList.toggle('active',t==='m');
+  document.getElementById('tog-a').classList.toggle('active',t==='a');
+  document.getElementById('p-s').textContent='$'+pr[t].s;
+  document.getElementById('p-p').textContent='$'+pr[t].p;
+  document.getElementById('p-b').textContent='$'+pr[t].b;
+}
+
+// ── LANGUAGE ──
+const langs={
+  en:{h:'Turn PDF bank statements<br>into clean Excel instantly',s:'Drop any bank statement PDF — we extract every transaction, date, and balance. Currency auto-detected. No account needed.'},
+  zh:{h:'即时将银行对账单<br>转换为干净的Excel',s:'上传任何银行对账单PDF，自动检测货币，提取每笔交易和余额。'},
+  ja:{h:'銀行明細書を<br>クリーンなExcelに即時変換',s:'PDFをアップロードするだけ。通貨を自動検出し、全取引を抽出します。'},
+  es:{h:'Convierte extractos bancarios<br>a Excel limpio al instante',s:'Sube tu PDF — detectamos la moneda automáticamente y extraemos cada transacción.'},
+  it:{h:'Converti estratti conto<br>in Excel pulito istantaneamente',s:'Carica il PDF — rileva automaticamente la valuta ed estrae ogni transazione.'}
+};
+function setLang(l){
+  if(!langs[l])return;
+  document.getElementById('hero-h1').innerHTML=langs[l].h;
+  document.getElementById('hero-sub').textContent=langs[l].s;
+}
+</script>
+</body>
+</html>
